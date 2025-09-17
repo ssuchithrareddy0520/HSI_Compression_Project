@@ -1,28 +1,30 @@
-# LoCaCF-HSIC
+# Hyperspectral Image Compression Project
     
-## Requirements
-- Python 3.10.12
-- rasterio
-- fpzip
-- GDAL 3.10.0 # JPEG XL Driver etc. https://jpegxl.info/resources/battle-of-codecs.htm
-```bash
-git clone https://github.com/OSGeo/gdal.git # '3.11.0dev-a8117d90bf'
-cd gdal && mkdir build && cd build
-# sudo apt install swig
-cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS_RELEASE="-O3 -march=native -DNDEBUG" \
-    -DCMAKE_CXX_FLAGS_RELEASE="-O3 -march=native -DNDEBUG" -DBUILD_PYTHON_BINDINGS=ON ..
-make -j
-sudo make install
-# ...
-```
+## 📖 Project Title
+**Adaptive Channel Filtering Framework for High-Efficiency Hyperspectral Image Compression**
+---
 
-## Preparation: Data and Base Codecs 
-### Data
+## 📖 Abstract
+Modern remote sensing satellites capture **hyperspectral images (HSIs)** with hundreds of spectral bands per pixel. While these images provide detailed information for environmental monitoring, agriculture, defense, and scientific applications, they also generate **massive datasets** that are challenging to store and transmit.  
+
+Traditional compression methods (e.g., JPEG2000, SPIHT) achieve efficient compression but often lose **critical spectral details**, especially at high compression ratios. Recent deep learning-based methods improve accuracy but introduce **heavy computational and storage overhead**, making them less practical for real-world deployment.  
+
+This project proposes an **Adaptive Channel Filtering (ACF) Framework** for high-efficiency HSI compression. The framework applies a standard lossy codec (such as JPEG2000 or HEVC) to compress the HSI, followed by **Least Squares Regression (LSR)-based channel filtering**. The learned filters (β\*) capture inter-channel correlations and are transmitted as lightweight side information. At the decoder, the filters adaptively refine the reconstructed image, effectively reducing compression artifacts and improving quality with negligible overhead.  
+
+---
+
+## ⚙️ Requirements
+- Python 3.8+
+- NumPy
+- OpenCV
+- scikit-learn
+- glymur (for JPEG2000 support)
+- fpzip (for lossless side-information compression)
+- Matplotlib (for visualization)
+
+Install all dependencies:
 ```bash
-# download ARAD 1K dataset from https://github.com/boazarad/ARAD_1K
-ln -s ARAD_1K_HSI_abs_path data/ARAD
-```
-data/ARAD/ARAD_1K_09xx.tif
+pip install -r requirements.txt
 
 ### Base Codecs
 See Codecs.py for HEVC and VVC, etc.
@@ -37,20 +39,4 @@ python encode.py -i data/ARAD/ARAD_1K_0901.tif -codec JPEG2000 -Q 6
 python decode.py -i outputs/ARAD_1K_0901_JPEG2000_s1.0_Q6.0_D0_prec32/ARAD_1K_0901.bin -org data/ARAD/ARAD_1K_0901.tif
 ```
 
-## Experiments
-```bash
-python Codecs.py # run SOTA codecs (including preprocessing of the datasets)
-python run_ARAD.py # run LoCaCF-HSIC: SOTA + LoCaCF
-# Code of LineRWKV: https://github.com/diegovalsesia/linerwkv
-# We provide the results of LineRWKV (+ LoCaCF) in SOTA_results
-python BD_metrics.py # BD metrics and R-D curves
-```
 
-## TODO
-- AVIF (compression of 8/10/12-bits grayscale images), etc. https://gdal.org/en/latest/drivers/raster/avif.html
-- HEIF with GDAL, https://gdal.org/en/latest/drivers/raster/heif.html
-
-## FAQ
-
-## Contact
-Dingquan Li @ Pengcheng Laboratory, dingquanli AT pku DOT edu DOT cn.
